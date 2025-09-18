@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UPCHAARAK - AI Health Chatbot</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2c6bac;
+            --secondary: #34c759;
+            --accent: #ff9500;
+            --light: #f8f9fa;
+            --dark: #212529;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f8ff;
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .hero-section {
+            background: linear-gradient(135deg, var(--primary) 0%, #1e4a7c 100%);
+            color: white;
+            padding: 4rem 0;
+            border-radius: 0 0 2rem 2rem;
+        }
+        
+        .feature-card {
+            border-radius: 1rem;
+            overflow: hidden;
+            transition: transform 0.3s;
+            height: 100%;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        
+        .feature-icon {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+        
+        .chat-container {
+            background-color: white;
+            border-radius: 1rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            height: 500px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .chat-header {
+            background-color: var(--primary);
+            color: white;
+            padding: 1rem;
+            border-radius: 1rem 1rem 0 0;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+        }
+        
+        .message {
+            padding: 0.75rem 1rem;
+            border-radius: 1rem;
+            margin-bottom: 0.75rem;
+            max-width: 80%;
+        }
+        
+        .user-message {
+            background-color: #e3f2fd;
+            margin-left: auto;
+            border-bottom-right-radius: 0.25rem;
+        }
+        
+        .bot-message {
+            background-color: #f1f1f1;
+            margin-right: auto;
+            border-bottom-left-radius: 0.25rem;
+        }
+        
+        .chat-input {
+            padding: 1rem;
+            border-top: 1px solid #eee;
+        }
+        
+        .language-selector {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            border-color: var(--primary);
+        }
+        
+        .btn-primary:hover {
+            background-color: #1e4a7c;
+            border-color: #1e4a7c;
+        }
+        
+        footer {
+            background-color: var(--dark);
+            color: white;
+            padding: 2rem 0;
+        }
+
+        /* Loading animation */
+        .typing-indicator {
+            background-color: #f1f1f1;
+            padding: 10px 15px;
+            border-radius: 15px;
+            display: inline-block;
+            margin-bottom: 0.75rem;
+        }
+        
+        .typing-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #999;
+            margin-right: 5px;
+            animation: typing-animation 1.5s infinite ease-in-out;
+        }
+        
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+        
+        @keyframes typing-animation {
+            0%, 60%, 100% {
+                transform: translateY(0);
+            }
+            30% {
+                transform: translateY(-5px);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-robot me-2"></i>UPCHAARAK
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#features">Features</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#chat">Chat</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#appointment">Appointments</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#about">About</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container text-center">
+            <h1 class="display-4 fw-bold mb-3">AI-Powered Health Companion</h1>
+            <p class="lead mb-4">24/7 access to healthcare guidance, disease awareness, and preventive information in multiple languages</p>
+            <div class="d-flex justify-content-center gap-3">
+                <a href="#chat" class="btn btn-light btn-lg px-4">Start Chat</a>
+                <a href="#features" class="btn btn-outline-light btn-lg px-4">Learn More</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="py-5">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="fw-bold">How UPCHAARAK Can Help You</h2>
+                <p class="text-muted">Comprehensive healthcare support at your fingertips</p>
+            </div>
+            
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="feature-card card h-100 border-0 shadow-sm">
+                        <div class="card-body text-center p-4">
+                            <div class="feature-icon">
+                                <i class="fas fa-stethoscope"></i>
+                            </div>
+                            <h4>Symptom Assessment</h4>
+                            <p class="text-muted">Get instant evaluation of your symptoms and understand the urgency of care needed.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="feature-card card h-100 border-0 shadow-sm">
+                        <div class="card-body text-center p-4">
+                            <div class="feature-icon">
+                                <i class="fas fa-shield-virus"></i>
+                            </div>
+                            <h4>Disease Prevention</h4>
+                            <p class="text-muted">Learn how to prevent common diseases with evidence-based guidance.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="feature-card card h-100 border-0 shadow-sm">
+                        <div class="card-body text-center p-4">
+                            <div class="feature-icon">
+                                <i class="fas fa-calendar-check"></i>
+                            </div>
+                            <h4>Appointment Scheduling</h4>
+                            <p class="text-muted">Book, reschedule, and get reminders for healthcare appointments.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="feature-card card h-100 border-0 shadow-sm">
+                        <div class="card-body text-center p-4">
+                            <div class="feature-icon">
+                                <i class="fas fa-language"></i>
+                            </div>
+                            <h4>Multilingual Support</h4>
+                            <p class="text-muted">Communicate in your preferred language for better understanding.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="feature-card card h-100 border-0 shadow-sm">
+                        <div class="card-body text-center p-4">
+                            <div class="feature-icon">
+                                <i class="fas fa-microphone"></i>
+                            </div>
+                            <h4>Voice Interaction</h4>
+                            <p class="text-muted">Use voice commands for easier interaction, especially for those with limited literacy.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="feature-card card h-100 border-0 shadow-sm">
+                        <div class="card-body text-center p-4">
+                            <div class="feature-icon">
+                                <i class="fas fa-brain"></i>
+                            </div>
+                            <h4>Mental Health Support</h4>
+                            <p class="text-muted">Access basic mental health guidance and stress management techniques.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Chat Interface -->
+    <section id="chat" class="py-5 bg-light">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="fw-bold">Chat with UPCHAARAK</h2>
+                <p class="text-muted">Get immediate answers to your health questions</p>
+            </div>
+            
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="chat-container">
+                        <div class="chat-header d-flex justify-content-between align-items-center">
+                            <div>
+                                <h5 class="mb-0">UPCHAARAK Health Assistant</h5>
+                                <small class="opacity-75">Online • 24/7 Available</small>
+                            </div>
+                            <div class="language-selector">
+                                <select class="form-select form-select-sm" id="language-select">
+                                    <option value="en">English</option>
+                                    <option value="hi">Hindi</option>
+                                    <option value="mr">Marathi</option>
+                                    <option value="ta">Tamil</option>
+                                    <option value="te">Telugu</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="chat-messages" id="chat-messages">
+                            <div class="message bot-message">
+                                Hello! I'm UPCHAARAK, your AI health assistant. How can I help you today?
+                            </div>
+                        </div>
+                        
+                        <div class="chat-input d-flex">
+                            <input type="text" class="form-control me-2" id="message-input" placeholder="Type your message...">
+                            <button class="btn btn-primary me-2" id="send-button"><i class="fas fa-paper-plane"></i></button>
+                            <button class="btn btn-outline-primary" id="voice-button"><i class="fas fa-microphone"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Appointment Section -->
+    <section id="appointment" class="py-5">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="fw-bold">Schedule an Appointment</h2>
+                <p class="text-muted">Book your healthcare appointments easily</p>
+            </div>
+            
+            <div class="row justify-content-center">
+                <div class="col-lg-6">
+                    <div class="card border-0 shadow">
+                        <div class="card-body p-4">
+                            <form id="appointment-form">
+                                <div class="mb-3">
+                                    <label for="name" class="form-label">Full Name</label>
+                                    <input type="text" class="form-control" id="name" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="phone" class="form-label">Phone Number</label>
+                                    <input type="tel" class="form-control" id="phone" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="hospital" class="form-label">Preferred Hospital/Clinic</label>
+                                    <select class="form-select" id="hospital" required>
+                                        <option value="">Select a facility</option>
+                                        <option>Primary Health Center</option>
+                                        <option>Community Health Center</option>
+                                        <option>District Hospital</option>
+                                        <option>Private Clinic</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="date" class="form-label">Preferred Date</label>
+                                    <input type="date" class="form-control" id="date" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="symptoms" class="form-label">Symptoms/Reason for Visit</label>
+                                    <textarea class="form-control" id="symptoms" rows="3"></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100">Schedule Appointment</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4 mb-4">
+                    <h5>UPCHAARAK</h5>
+                    <p>AI-driven public health chatbot for disease awareness and preventive healthcare guidance.</p>
+                </div>
+                <div class="col-lg-2 mb-4">
+                    <h5>Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="#features" class="text-white text-decoration-none">Features</a></li>
+                        <li><a href="#chat" class="text-white text-decoration-none">Chat</a></li>
+                        <li><a href="#appointment" class="text-white text-decoration-none">Appointments</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-3 mb-4">
+                    <h5>Contact</h5>
+                    <ul class="list-unstyled">
+                        <li><i class="fas fa-envelope me-2"></i> support@upchaarak.in</li>
+                        <li><i class="fas fa-phone me-2"></i> +91 1800-HELP-NOW</li>
+                    </ul>
+                </div>
+                <div class="col-lg-3 mb-4">
+                    <h5>Follow Us</h5>
+                    <div class="d-flex gap-3">
+                        <a href="#" class="text-white"><i class="fab fa-facebook-f fa-lg"></i></a>
+                        <a href="#" class="text-white"><i class="fab fa-twitter fa-lg"></i></a>
+                        <a href="#" class="text-white"><i class="fab fa-instagram fa-lg"></i></a>
+                        <a href="#" class="text-white"><i class="fab fa-linkedin-in fa-lg"></i></a>
+                    </div>
+                </div>
+            </div>
+            <hr class="bg-light">
+            <div class="text-center py-3">
+                <p class="mb-0">© 2025 UPCHAARAK. Developed for Smart India Hackathon 2025 - SIH25049</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Chat functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const chatForm = document.querySelector('.chat-input');
+            const chatInput = document.getElementById('message-input');
+            const chatMessages = document.getElementById('chat-messages');
+            const sendButton = document.getElementById('send-button');
+            const voiceButton = document.getElementById('voice-button');
+            const languageSelect = document.getElementById('language-select');
+            
+            // Load chat history from localStorage if available
+            loadChatHistory();
+            
+            // Send message on button click
+            sendButton.addEventListener('click', sendMessage);
+            
+            // Send message on Enter key
+            chatInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    sendMessage();
+                }
+            });
+            
+            // Voice input functionality
+            voiceButton.addEventListener('click', toggleVoiceInput);
+            
+            // Appointment form handling
+            const appointmentForm = document.getElementById('appointment-form');
+            if (appointmentForm) {
+                appointmentForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    const name = document.getElementById('name').value;
+                    const phone = document.getElementById('phone').value;
+                    const hospital = document.getElementById('hospital').value;
+                    const date = document.getElementById('date').value;
+                    const symptoms = document.getElementById('symptoms').value;
+                    
+                    // Save appointment to localStorage
+                    saveAppointment({name, phone, hospital, date, symptoms});
+                    
+                    alert('Appointment request submitted! You will receive a confirmation shortly.');
+                    appointmentForm.reset();
+                });
+            }
+            
+            function sendMessage() {
+                const message = chatInput.value.trim();
+                const language = languageSelect.value;
+                
+                if (message) {
+                    // Add user message
+                    addMessage(message, 'user');
+                    
+                    // Save to chat history
+                    saveChatMessage(message, 'user');
+                    
+                    // Show typing indicator
+                    showTypingIndicator();
+                    
+                    // Simulate bot response after a short delay
+                    setTimeout(() => {
+                        removeTypingIndicator();
+                        let botResponse = generateResponse(message, language);
+                        addMessage(botResponse, 'bot');
+                        saveChatMessage(botResponse, 'bot');
+                    }, 1500);
+                    
+                    // Clear input
+                    chatInput.value = '';
+                }
+            }
+            
+            function addMessage(text, sender) {
+                const messageDiv = document.createElement('div');
+                messageDiv.classList.add('message');
+                messageDiv.classList.add(sender === 'user' ? 'user-message' : 'bot-message');
+                messageDiv.textContent = text;
+                
+                chatMessages.appendChild(messageDiv);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+            
+            function showTypingIndicator() {
+                const typingDiv = document.createElement('div');
+                typingDiv.id = 'typing-indicator';
+                typingDiv.classList.add('typing-indicator');
+                typingDiv.innerHTML = `
+                    <span class="typing-dot"></span>
+                    <span class="typing-dot"></span>
+                    <span class="typing-dot"></span>
+                `;
+                
+                chatMessages.appendChild(typingDiv);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+            
+            function removeTypingIndicator() {
+                const typingIndicator = document.getElementById('typing-indicator');
+                if (typingIndicator) {
+                    typingIndicator.remove();
+                }
+            }
+            
+            function generateResponse(message, language) {
+                const lowerMsg = message.toLowerCase();
+                
+                if (lowerMsg.includes('fever') || lowerMsg.includes('viral')) {
+                    return "Common symptoms of viral fever include: higher body temperature (99°F to 103°F), frequent chills, weakness or tiredness, muscle pain, runny nose, headache and dehydration.";
+                } else if (lowerMsg.includes('prevent') || lowerMsg.includes('avoid')) {
+                    return "To prevent viral infections: maintain hand hygiene, avoid close contact with infected people, boost your immunity with healthy diet, prevent mosquito breeding, and get vaccinated when possible.";
+                } else if (lowerMsg.includes('appointment') || lowerMsg.includes('schedule')) {
+                    return "You can schedule an appointment using the appointment section on this page. Would you like me to guide you through the process?";
+                } else if (lowerMsg.includes('hello') || lowerMsg.includes('hi') || lowerMsg.includes('hey')) {
+                    return "Hello! I'm UPCHAARAK, your AI health assistant. How can I help you today?";
+                } else if (lowerMsg.includes('covid') || lowerMsg.includes('corona')) {
+                    return "COVID-19 symptoms include fever, cough, tiredness, loss of taste or smell. Prevention methods include vaccination, wearing masks in crowded places, and maintaining good hand hygiene.";
+                } else if (lowerMsg.includes('mental') || lowerMsg.includes('stress')) {
+                    return "For mental health support, I recommend practicing mindfulness, maintaining a regular sleep schedule, staying connected with loved ones, and seeking professional help if needed.";
+                } else if (lowerMsg.includes('malaria') || lowerMsg.includes('dengue')) {
+                    return "Mosquito-borne diseases like malaria and dengue are common in some regions. Symptoms include high fever, headache, body aches. Prevention includes using mosquito nets, repellents, and eliminating stagnant water.";
+                } else if (lowerMsg.includes('diabetes') || lowerMsg.includes('sugar')) {
+                    return "Diabetes management involves regular monitoring, medication, healthy diet, and exercise. Common symptoms include frequent urination, increased thirst, and blurred vision.";
+                } else if (lowerMsg.includes('hypertension') || lowerMsg.includes('blood pressure')) {
+                    return "Hypertension (high blood pressure) often has no symptoms. Management includes reducing salt intake, regular exercise, weight management, and medication if prescribed.";
+                } else {
+                    return "I'm here to help with health-related questions. You can ask me about symptoms, prevention methods, or schedule appointments. How can I assist you?";
+                }
+            }
+            
+            function toggleVoiceInput() {
+                if (!('webkitSpeechRecognition' in window)) {
+                    alert("Voice recognition is not supported in your browser. Please use Chrome or Edge.");
+                    return;
+                }
+                
+                const recognition = new webkitSpeechRecognition();
+                recognition.continuous = false;
+                recognition.interimResults = false;
+                
+                if (voiceButton.classList.contains('listening')) {
+                    recognition.stop();
+                    voiceButton.classList.remove('listening');
+                    voiceButton.innerHTML = '<i class="fas fa-microphone"></i>';
+                } else {
+                    recognition.start();
+                    voiceButton.classList.add('listening');
+                    voiceButton.innerHTML = '<i class="fas fa-circle"></i>';
+                    
+                    recognition.onresult = function(event) {
+                        const transcript = event.results[0][0].transcript;
+                        chatInput.value = transcript;
+                        voiceButton.classList.remove('listening');
+                        voiceButton.innerHTML = '<i class="fas fa-microphone"></i>';
+                    };
+                    
+                    recognition.onerror = function(event) {
+                        console.error('Speech recognition error', event.error);
+                        voiceButton.classList.remove('listening');
+                        voiceButton.innerHTML = '<i class="fas fa-microphone"></i>';
+                    };
+                }
+            }
+            
+            function saveChatMessage(message, sender) {
+                let chatHistory = JSON.parse(localStorage.getItem('upchaarak_chat_history')) || [];
+                chatHistory.push({message, sender, timestamp: new Date().toISOString()});
+                localStorage.setItem('upchaarak_chat_history', JSON.stringify(chatHistory));
+            }
+            
+            function loadChatHistory() {
+                const chatHistory = JSON.parse(localStorage.getItem('upchaarak_chat_history')) || [];
+                
+                // Clear the initial bot message if we have history
+                if (chatHistory.length > 0) {
+                    chatMessages.innerHTML = '';
+                }
+                
+                chatHistory.forEach(item => {
+                    addMessage(item.message, item.sender);
+                });
+            }
+            
+            function saveAppointment(appointment) {
+                let appointments = JSON.parse(localStorage.getItem('upchaarak_appointments')) || [];
+                appointment.id = Date.now();
+                appointments.push(appointment);
+                localStorage.setItem('upchaarak_appointments', JSON.stringify(appointments));
+            }
+        });
+    </script>
+</body>
+</html>
